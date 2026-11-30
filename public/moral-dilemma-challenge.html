@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  What Would You Do? — Moral Dilemma Challenge (IB MYP Phase 1–2 | Grade 9)
+  =============================================================================
+  HOW TO EDIT DILEMMAS:
+  1. In the app: open "Teacher Panel" (gear icon) -> click "Edit dilemmas".
+  2. Or edit the `const dilemmas = [...]` array in the <script> section below.
+  =============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Would You Do? — Moral Dilemma Challenge</title>
+  <style>
+    :root {
+      --bg-canvas: #f0f9ff;
+      --bg-card: #ffffff;
+      --bg-shaded: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --blue-primary: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-tint: #eff6ff;
+      --blue-border: #93c5fd;
+      --amber-primary: #b45309;
+      --amber-tint: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #78350f;
+      --teal-primary: #0f766e;
+      --teal-tint: #f0fdfa;
+      --teal-border: #99f6e4;
+      --emerald-tint: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --indigo-tint: #eef2ff;
+      --indigo-border: #c7d2fe;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 50%, #f0fdfa 100%);
+      color: var(--text-primary);
+      font-size: 20px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 600;
+      min-height: 60px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { background-color: var(--bg-shaded); }
+    button:focus-visible { outline: 4px solid rgba(29, 78, 216, 0.35); outline-offset: 2px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    .btn-teal {
+      background-color: var(--teal-primary);
+      border-color: var(--teal-primary);
+      color: #ffffff;
+    }
+    .btn-teal:hover:not(:disabled) { background-color: #115e59; }
+
+    .card-surface {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      font-size: clamp(40px, 4vw, 52px);
+      line-height: 1.15;
+      margin: 12px 0 0;
+      font-weight: 800;
+      text-wrap: balance;
+    }
+
+    h2 { font-size: 30px; line-height: 1.25; margin: 0; font-weight: 700; }
+
+    .welcome-main { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .welcome-box { width: 100%; max-width: 980px; }
+    .subtitle { font-size: 22px; font-weight: 700; color: var(--teal-primary); margin: 0; }
+    .welcome-instruction { font-size: 28px; color: #334155; margin: 20px 0 0; }
+
+    .steps-grid {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .step-item {
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border-hairline);
+    }
+    .step-1 { background: #f0f9ff; border-color: #bae6fd; }
+    .step-2 { background: #f0fdfa; border-color: #99f6e4; }
+    .step-3 { background: #eef2ff; border-color: #c7d2fe; }
+    .step-4 { background: #fffbeb; border-color: #fde68a; }
+
+    .step-item strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    .step-item span { font-size: 18px; color: var(--text-secondary); }
+    .welcome-buttons { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 16px; }
+
+    .progress-group { display: flex; align-items: center; gap: 16px; flex: 1; max-width: 560px; }
+    .progress-bar-wrap { flex: 1; }
+    .progress-labels { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { height: 14px; background: #ffffff; border: 1px solid var(--border-hairline); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--teal-primary); border-radius: 999px; transition: width 0.25s ease; }
+
+    .dilemma-grid { display: grid; grid-template-columns: 1fr 400px; gap: 28px; align-items: start; flex: 1; }
+    .dilemma-grid.no-sidebar { grid-template-columns: 1fr; max-width: 960px; width: 100%; margin: 0 auto; }
+
+    .card-kicker { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
+    .icon-badge {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; border: 1px solid var(--border-hairline);
+    }
+
+    .prompt-box {
+      margin-top: 24px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 28px 32px;
+      font-size: 28px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .choices-grid { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .choice-btn {
+      min-height: 96px; padding: 20px; border-radius: 16px;
+      border: 2px solid var(--border-strong); background: var(--bg-card);
+      display: flex; align-items: flex-start; justify-content: flex-start;
+      text-align: left; gap: 16px;
+    }
+    .choice-btn.choice-a { border-color: var(--blue-border); background: #f8fbff; }
+    .choice-btn.choice-b { border-color: var(--amber-border); background: #fffdf5; }
+    .choice-btn.selected-a { border-color: var(--blue-primary); background: var(--blue-tint); }
+    .choice-btn.selected-b { border-color: var(--amber-primary); background: var(--amber-tint); }
+    .choice-btn.dimmed { opacity: 0.45; }
+
+    .choice-badge {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; color: #ffffff; flex-shrink: 0;
+    }
+    .badge-a { background: var(--blue-primary); }
+    .badge-b { background: var(--amber-primary); }
+    .choice-text { font-size: 22px; font-weight: 600; line-height: 1.35; color: var(--text-primary); }
+    .selected-tag { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; }
+
+    .neutral-banner {
+      margin-top: 20px; padding: 16px 22px; border-radius: 14px;
+      background: var(--teal-tint); border: 1px solid var(--teal-border);
+      font-size: 22px; font-weight: 700;
+    }
+
+    .card-controls {
+      margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-hairline);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+
+    .panel-box { margin-top: 20px; padding: 24px; border-radius: 16px; border: 1px solid var(--border-hairline); background: var(--bg-shaded); }
+    .panel-box.discuss-box { background: #f0f9ff; border-color: #bae6fd; }
+    .panel-box.notes-box { background: var(--amber-tint); border-color: #fde68a; }
+    .panel-box h3 { margin: 0 0 12px; font-size: 22px; }
+
+    .discuss-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .discuss-list li { display: flex; gap: 12px; font-size: 22px; }
+    .q-num {
+      width: 34px; height: 34px; border-radius: 8px; background: #0369a1;
+      color: #ffffff; font-weight: 700; font-size: 18px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .sidebar-stack { display: grid; gap: 20px; }
+    .vocab-surface { background: #ecfdf5; border-color: var(--emerald-border); }
+    .frames-surface { background: #eef2ff; border-color: var(--indigo-border); }
+
+    .vocab-item {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #d1fae5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .vocab-word { font-weight: 700; text-transform: capitalize; display: block; font-size: 21px; color: #064e3b; }
+
+    .frame-item {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #e0e7ff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .frame-fn { display: block; font-size: 16px; color: #3730a3; font-weight: 600; }
+    .frame-starter { font-size: 20px; font-weight: 700; }
+
+    .summary-grid { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .summary-card { border-radius: 18px; padding: 24px; display: flex; align-items: center; justify-content: space-between; }
+    .summary-a { background: var(--blue-tint); border: 2px solid #bfdbfe; color: #1e3a8a; }
+    .summary-b { background: var(--amber-tint); border: 2px solid #fde68a; color: var(--amber-text); }
+    .summary-count { font-size: 44px; font-weight: 800; }
+
+    .reflection-prompts { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .reflection-card { border: 1px solid var(--border-hairline); border-radius: 18px; padding: 24px; }
+    .ref-1 { background: #f0f9ff; border-color: #bae6fd; }
+    .ref-2 { background: #f0fdfa; border-color: #99f6e4; }
+    .ref-3 { background: #eef2ff; border-color: #c7d2fe; }
+    .reflection-card p { font-size: 24px; font-weight: 700; margin: 10px 0 0; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 100;
+    }
+    .modal-card {
+      background: #ffffff; border-radius: 24px; max-width: 860px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 36px; border: 1px solid var(--border-hairline);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline); padding-bottom: 18px; margin-bottom: 24px;
+    }
+    .switch-row {
+      width: 100%; justify-content: space-between; text-align: left;
+      background: var(--bg-shaded); margin-bottom: 12px; padding: 16px 22px;
+    }
+    .pill-state { padding: 6px 14px; border-radius: 8px; font-size: 18px; font-weight: 700; background: #cbd5e1; color: var(--text-primary); }
+    .pill-state.on { background: var(--teal-primary); color: #ffffff; }
+
+    .editor-field { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); font-family: inherit; font-size: 18px; margin-top: 6px; margin-bottom: 14px; }
+    .editor-label { display: block; font-weight: 700; font-size: 17px; color: var(--text-primary); }
+
+    @media (max-width: 1080px) {
+      .dilemma-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .reflection-prompts { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .choices-grid, .summary-grid, .steps-grid { grid-template-columns: 1fr; }
+      .card-surface { padding: 24px; }
+      .prompt-box { font-size: 24px; padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- WELCOME SCREEN -->
+    <section id="screen-welcome" class="welcome-main">
+      <div class="welcome-box">
+        <header class="top-bar">
+          <span class="subtitle">IB MYP Phase 1–2 | Grade 9</span>
+          <div class="top-actions">
+            <button type="button" onclick="toggleFullscreen()" aria-label="Toggle Full Screen">⛶ Full Screen</button>
+            <button type="button" onclick="openTeacherModal()" aria-label="Open Teacher Settings">⚙ Teacher Panel</button>
+          </div>
+        </header>
+
+        <div class="card-surface">
+          <p class="subtitle">IB MYP Phase 1–2 | Grade 9</p>
+          <h1>What Would You Do? — Moral Dilemma Challenge</h1>
+          <p class="welcome-instruction">Read the dilemma. Choose A or B. Then discuss: Why?</p>
+
+          <div class="steps-grid">
+            <div class="step-item step-1"><strong>01. Read</strong><span>Read the story and check key words.</span></div>
+            <div class="step-item step-2"><strong>02. Choose</strong><span>Pick Choice A or Choice B.</span></div>
+            <div class="step-item step-3"><strong>03. Discuss</strong><span>Explain your thinking to the class.</span></div>
+            <div class="step-item step-4"><strong>04. Reflect</strong><span>Review your class choices together.</span></div>
+          </div>
+
+          <div class="welcome-buttons">
+            <button type="button" class="btn-primary" onclick="startGame()">▶ Start Game</button>
+            <button type="button" onclick="openHowToPlay()">? How to Play</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DILEMMA CARD SCREEN -->
+    <section id="screen-card" class="hidden">
+      <header class="top-bar">
+        <div class="progress-group">
+          <button type="button" onclick="goWelcome()" aria-label="Back to Welcome Screen">🏠</button>
+          <div class="progress-bar-wrap">
+            <div class="progress-labels">
+              <span id="progress-label" class="tabular-nums">Card 1 of 15</span>
+              <span id="progress-percent" class="tabular-nums">7%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill" style="width: 7%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" onclick="openResetConfirm()" aria-label="Reset game progress">↻ Reset</button>
+          <button type="button" onclick="toggleFullscreen()" aria-label="Toggle Full Screen">⛶ Full Screen</button>
+          <button type="button" onclick="openTeacherModal()" aria-label="Open Teacher Settings">⚙ Teacher Panel</button>
+        </div>
+      </header>
+
+      <div id="dilemma-layout" class="dilemma-grid">
+        <main class="card-surface">
+          <div id="card-kicker" class="card-kicker"></div>
+          <h1 id="card-title"></h1>
+          <div id="card-prompt" class="prompt-box"></div>
+
+          <div class="choices-grid">
+            <button type="button" id="btn-choice-a" class="choice-btn choice-a" onclick="selectChoice('A')">
+              <span class="choice-badge badge-a">A</span>
+              <span class="choice-text" id="text-choice-a"></span>
+            </button>
+            <button type="button" id="btn-choice-b" class="choice-btn choice-b" onclick="selectChoice('B')">
+              <span class="choice-badge badge-b">B</span>
+              <span class="choice-text" id="text-choice-b"></span>
+            </button>
+          </div>
+
+          <div id="neutral-banner" class="neutral-banner hidden" role="status">
+            Good choice! Now explain your thinking.
+          </div>
+
+          <div class="card-controls">
+            <div class="top-actions">
+              <button type="button" id="btn-discuss" class="btn-primary" disabled onclick="toggleDiscuss()">💬 Discuss</button>
+              <button type="button" id="btn-notes" onclick="toggleNotes()">💡 Teacher Notes</button>
+            </div>
+            <div class="top-actions">
+              <button type="button" id="btn-prev" class="hidden" onclick="prevCard()">← Previous</button>
+              <button type="button" id="btn-next" class="btn-teal hidden" onclick="nextCard()">Next Card →</button>
+            </div>
+          </div>
+
+          <div id="discuss-panel" class="panel-box discuss-box hidden">
+            <h3>Class Discussion Questions</h3>
+            <ol id="discuss-list" class="discuss-list"></ol>
+          </div>
+
+          <div id="notes-panel" class="panel-box notes-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+              <h3 style="margin:0;">Teacher Notes</h3>
+              <button type="button" style="min-height:46px; padding:8px 16px; font-size:17px;" onclick="openEditorModal(currentIndex)">✎ Edit This Card</button>
+            </div>
+            <p id="notes-tip"></p>
+            <div id="notes-vocab"></div>
+          </div>
+        </main>
+
+        <aside id="support-sidebar" class="sidebar-stack">
+          <div id="vocab-box" class="card-surface vocab-surface" style="padding: 28px;">
+            <h2 style="color:#064e3b;">Key Vocabulary</h2>
+            <div id="vocab-list" style="margin-top: 16px;"></div>
+          </div>
+
+          <div id="frames-box" class="card-surface frames-surface" style="padding: 28px;">
+            <h2 style="color:#1e1b4b;">Sentence Frames</h2>
+            <div id="frames-list" style="margin-top: 16px;"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- REFLECTION SCREEN -->
+    <section id="screen-reflection" class="hidden">
+      <header class="top-bar">
+        <button type="button" onclick="goWelcome()">🏠 Welcome Screen</button>
+        <div class="top-actions">
+          <button type="button" onclick="toggleFullscreen()">⛶ Full Screen</button>
+          <button type="button" onclick="openTeacherModal()">⚙ Teacher Panel</button>
+        </div>
+      </header>
+
+      <main class="card-surface">
+        <p class="subtitle" id="reflection-subtitle"></p>
+        <h1>Class Reflection</h1>
+
+        <div class="summary-grid">
+          <div class="summary-card summary-a">
+            <div><strong>Choice A</strong><div>Times chosen</div></div>
+            <span id="summary-count-a" class="summary-count tabular-nums">0</span>
+          </div>
+          <div class="summary-card summary-b">
+            <div><strong>Choice B</strong><div>Times chosen</div></div>
+            <span id="summary-count-b" class="summary-count tabular-nums">0</span>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 36px;">Final Discussion Questions</h2>
+        <div class="reflection-prompts">
+          <div class="reflection-card ref-1"><strong>Question 1</strong><p>Which dilemma was hardest? Why?</p></div>
+          <div class="reflection-card ref-2"><strong>Question 2</strong><p>Did your choice ever surprise you?</p></div>
+          <div class="reflection-card ref-3"><strong>Question 3</strong><p>What did you learn about making hard choices?</p></div>
+        </div>
+
+        <div style="margin-top: 32px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn-primary" onclick="resetGame(true)">↻ Restart Game</button>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="modal-howto" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeModals()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>How to Play</h2>
+        <button type="button" onclick="closeModals()" aria-label="Close">✕</button>
+      </div>
+      <p><strong>1. Read:</strong> Read the dilemma together and check Key Vocabulary.</p>
+      <p><strong>2. Choose:</strong> Pick Choice A or Choice B. There is no right or wrong answer.</p>
+      <p><strong>3. Discuss:</strong> Click Discuss to reveal 3 questions. Use Sentence Frames to explain why.</p>
+      <p><strong>4. Reflect:</strong> After all 15 cards, talk about what you learned.</p>
+      <div style="margin-top: 24px; text-align: right;">
+        <button type="button" class="btn-primary" onclick="closeModals()">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER PANEL MODAL -->
+  <div id="modal-teacher" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeModals()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Teacher Controls</h2>
+        <button type="button" onclick="closeModals()" aria-label="Close">✕</button>
+      </div>
+
+      <button type="button" class="switch-row" onclick="toggleFrames()">
+        <span>Show sentence frames</span>
+        <span id="state-frames" class="pill-state on">ON</span>
+      </button>
+
+      <button type="button" class="switch-row" onclick="toggleVocab()">
+        <span>Show vocabulary</span>
+        <span id="state-vocab" class="pill-state on">ON</span>
+      </button>
+
+      <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <button type="button" class="btn-teal" onclick="openEditorModal(currentIndex)">✎ Edit dilemmas</button>
+        <button type="button" onclick="shuffleCards()">🔀 Shuffle cards</button>
+        <button type="button" onclick="resetGame(false)">↻ Reset progress</button>
+        <button type="button" onclick="lockTeacherPanel()">🔒 Lock Teacher Panel</button>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+        <button type="button" onclick="toggleChangePass()" style="min-height:48px; padding:8px 16px; font-size:17px;">🔑 Change Password</button>
+        <div id="change-pass-box" class="hidden" style="margin-top:12px;">
+          <input id="new-pass-1" type="password" placeholder="New password (4+ chars)" class="editor-field" />
+          <input id="new-pass-2" type="password" placeholder="Confirm new password" class="editor-field" />
+          <p id="change-pass-err" style="color:#9f1239; font-weight:700; margin:4px 0 10px;"></p>
+          <button type="button" class="btn-teal" onclick="saveNewPassword()" style="min-height:48px; padding:8px 18px; font-size:17px;">Update Password</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; text-align: right;">
+        <button type="button" class="btn-primary" onclick="closeModals()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER AUTH MODAL -->
+  <div id="modal-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeModals()">
+    <div class="modal-card" style="max-width: 560px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="auth-title">Teacher Password Required</h2>
+        <button type="button" onclick="closeModals()" aria-label="Close">✕</button>
+      </div>
+      <p id="auth-desc" style="margin-top:0;">Enter your teacher password to open Teacher Controls.</p>
+      <label class="editor-label">Teacher Password
+        <input id="auth-pass-1" type="password" class="editor-field" onkeydown="if(event.key==='Enter') submitAuth()" />
+      </label>
+      <div id="auth-confirm-wrap" class="hidden">
+        <label class="editor-label">Confirm Password
+          <input id="auth-pass-2" type="password" class="editor-field" onkeydown="if(event.key==='Enter') submitAuth()" />
+        </label>
+      </div>
+      <p id="auth-err" style="color:#9f1239; font-weight:700; margin:6px 0;"></p>
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 12px;">
+        <button type="button" onclick="closeModals()">Cancel</button>
+        <button type="button" id="auth-submit-btn" class="btn-teal" onclick="submitAuth()">🔒 Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div id="modal-reset" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeModals()">
+    <div class="modal-card" style="max-width: 520px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Reset Game Progress?</h2>
+        <button type="button" onclick="closeModals()" aria-label="Close">✕</button>
+      </div>
+      <p style="margin-top:0;">This clears all A and B choices from this session and returns to Card 1.</p>
+      <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+        <button type="button" onclick="closeModals()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="resetGame(true)">↻ Reset to Card 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DILEMMA EDITOR MODAL -->
+  <div id="modal-editor" class="modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeModals()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Dilemmas</h2>
+        <button type="button" onclick="closeModals()" aria-label="Close">✕</button>
+      </div>
+
+      <label class="editor-label">Select Card to Edit
+        <select id="editor-card-select" class="editor-field" onchange="loadCardIntoEditor(this.value)"></select>
+      </label>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr 120px; gap:12px;">
+        <label class="editor-label">Title <input id="ed-title" class="editor-field" /></label>
+        <label class="editor-label">Theme <input id="ed-theme" class="editor-field" /></label>
+        <label class="editor-label">Icon <input id="ed-icon" class="editor-field" /></label>
+      </div>
+
+      <label class="editor-label">Prompt
+        <textarea id="ed-prompt" rows="3" class="editor-field"></textarea>
+      </label>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <label class="editor-label">Choice A (Blue) <input id="ed-a" class="editor-field" /></label>
+        <label class="editor-label">Choice B (Amber) <input id="ed-b" class="editor-field" /></label>
+      </div>
+
+      <label class="editor-label">Discussion Questions (one per line)
+        <textarea id="ed-questions" rows="3" class="editor-field"></textarea>
+      </label>
+
+      <label class="editor-label">Key Vocabulary (comma-separated)
+        <input id="ed-vocab" class="editor-field" />
+      </label>
+
+      <label class="editor-label">Facilitation Tip
+        <input id="ed-tip" class="editor-field" />
+      </label>
+
+      <div style="margin-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <button type="button" onclick="addNewCardInEditor()">+ Add New Card</button>
+        <div style="display:flex; gap:12px;">
+          <button type="button" onclick="closeModals()">Cancel</button>
+          <button type="button" class="btn-primary" onclick="saveEditorCard()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vocabDefinitions = {
+      dilemma: "A hard choice between two options.",
+      loyalty: "Staying true and supportive to a friend or group.",
+      integrity: "Doing the right thing, even when no one is watching.",
+      consequence: "The result or effect of an action.",
+      perspective: "A way of seeing or thinking about something.",
+      values: "The beliefs and ideas that are most important to you.",
+      empathy: "Understanding how another person feels.",
+      "peer pressure": "Feeling pushed by friends to act like them.",
+      temptation: "A strong wish to do something you know is wrong.",
+      fairness: "Treating everyone equally and honestly.",
+      responsibility: "Something it is your job or duty to do.",
+      bystander: "A person who sees something happen but does not act.",
+      privacy: "The right to keep personal things secret.",
+      safety: "Being protected from danger or harm.",
+      honesty: "Telling the truth and not lying or stealing.",
+      belonging: "Feeling accepted and welcome in a group.",
+      cheating: "Breaking rules to get an unfair advantage.",
+      contribution: "The work or help you give to a group.",
+      inclusion: "Welcoming and including everyone in a group.",
+      exclusion: "Leaving someone out of a group on purpose.",
+      context: "The situation or facts around what happened.",
+      intention: "What you planned or meant to do.",
+      value: "How important or useful someone or something is.",
+      sacrifice: "Giving up something important to help others.",
+      "eco-friendly": "Not harmful to nature or the environment.",
+      affordable: "Having a price that most people can pay.",
+      trust: "Believing that someone is honest and safe.",
+      rules: "Instructions that tell us what is allowed.",
+      support: "Helping and caring for someone in need.",
+      generosity: "Willingness to share money, time, or help.",
+      priority: "Something you decide is more important than other things.",
+      friendship: "A caring relationship between friends.",
+      cyberbullying: "Being mean or hurtful to someone online."
+    };
+
+    const sentenceFrames = [
+      { label: "Giving an opinion", starter: '"I think... because..."' },
+      { label: "Giving a reason", starter: '"One reason is..."' },
+      { label: "Comparing choices", starter: '"If we choose A, then... But if we choose B, then..."' },
+      { label: "Agreeing", starter: '"I agree with... because..."' },
+      { label: "Disagreeing politely", starter: '"I see your point, but..."' },
+      { label: "Asking for clarification", starter: '"Can you explain what you mean by...?"' }
+    ];
+
+    const calmingPalettes = [
+      { iconBg: "#e0f2fe", promptBg: "#f0f9ff", border: "#bae6fd", text: "#075985", bar: "#0284c7" },
+      { iconBg: "#ccfbf1", promptBg: "#f0fdfa", border: "#99f6e4", text: "#115e59", bar: "#0d9488" },
+      { iconBg: "#e0e7ff", promptBg: "#eef2ff", border: "#c7d2fe", text: "#3730a3", bar: "#4f46e5" },
+      { iconBg: "#d1fae5", promptBg: "#ecfdf5", border: "#a7f3d0", text: "#065f46", bar: "#059669" },
+      { iconBg: "#fef3c7", promptBg: "#fffbeb", border: "#fde68a", text: "#92400e", bar: "#d97706" },
+      { iconBg: "#ffe4e6", promptBg: "#fff1f2", border: "#fecdd3", text: "#9f1239", bar: "#e11d48" }
+    ];
+
+    const dilemmas = [
+      {
+        id: 1, title: "The Private Photo", theme: "Friendship & Privacy", icon: "🤝",
+        prompt: "Your friend shows you a private photo of another student. They promise not to share it. The next day, you see the photo on social media. The student in the photo is very upset.",
+        choices: { A: "Tell a teacher what happened.", B: "Stay silent to protect your friend." },
+        questions: ["What is the problem?", "What are your choices?", "What would you do? Why?"],
+        vocabulary: ["privacy", "loyalty", "consequence"],
+        tip: "Ask: Whose safety matters most here?"
+      },
+      {
+        id: 2, title: "The Party Promise", theme: "Honesty & Safety", icon: "🔒",
+        prompt: 'Your friend has a party. They tell their parents, "No one will drink alcohol." But at the party, your friend starts drinking. They say, "Don\'t tell anyone." Then their parents call you and ask, "Is everything okay?"',
+        choices: { A: "Tell the parents the truth.", B: "Lie to protect your friend." },
+        questions: ["What did your friend ask you to do?", "Is it safe for your friend to drink?", "Do you tell the truth or lie? Why?"],
+        vocabulary: ["loyalty", "safety", "honesty"],
+        tip: "Ask two students with different choices to explain their reasoning."
+      },
+      {
+        id: 3, title: "The New Student", theme: "Kindness & Belonging", icon: "🤝",
+        prompt: 'A new student joins your class. They are nice, but they are not in the "cool" group. Your friends make fun of them. You want to be their friend, but you are afraid your friends will laugh at you too.',
+        choices: { A: "Be the new student's friend anyway.", B: "Stay away to keep your social group." },
+        questions: ["How does the new student probably feel?", "What do you want to do? What are you afraid of?", "What is more important: being kind or being popular? Why?"],
+        vocabulary: ["belonging", "empathy", "peer pressure"],
+        tip: "Ask: What small action could make a new student feel welcome?"
+      },
+      {
+        id: 4, title: "The Test Answers", theme: "Integrity & Cheating", icon: "📚",
+        prompt: 'You are helping a classmate study for a math test. They show you a copy of the test. They say, "Take it! We can both get an A." They got the test secretly.',
+        choices: { A: "Refuse the test and tell the teacher.", B: "Take the test and say nothing." },
+        questions: ["Is taking the test fair? Why?", "What could happen if you take it?", 'What would you do? Use "I would... because..."'],
+        vocabulary: ["cheating", "integrity", "fairness"],
+        tip: "Ask: Is there a third option besides telling the teacher or taking the test?"
+      },
+      {
+        id: 5, title: "The Group Project", theme: "Fairness & Responsibility", icon: "📚",
+        prompt: "You are in a group for a history project. One group member did nothing. Now they want their name on the project. You did most of the work.",
+        choices: { A: "Tell the teacher they did no work.", B: "Put their name on it to avoid conflict." },
+        questions: ["What are your choices?", "Should they get the same grade as you? Why?", "What would you tell the teacher? Why?"],
+        vocabulary: ["responsibility", "fairness", "contribution"],
+        tip: "Ask: What if the group member had a serious problem at home?"
+      },
+      {
+        id: 6, title: "The Group Chat", theme: "Inclusion & Social Media", icon: "💬",
+        prompt: "You have a private group chat with your friends. A lonely classmate asks to join. You are worried they will change the group. But you know they might be sad if you say no.",
+        choices: { A: "Let the classmate join.", B: "Keep the group private." },
+        questions: ["How might the classmate feel if you say no?", "How might your friends feel if you say yes?", "What would you do? Explain."],
+        vocabulary: ["inclusion", "exclusion", "empathy"],
+        tip: "Ask: Can you include someone kindly without changing every friend group?"
+      },
+      {
+        id: 7, title: "The Screenshot", theme: "Context & Consequences", icon: "💬",
+        prompt: "A classmate makes a joke about a teacher in a private chat. Someone takes a screenshot and shares it. Now the school is angry. You know it was a joke, not serious. The classmate asks you to help them.",
+        choices: { A: "Speak up and defend the classmate.", B: "Stay out of it." },
+        questions: ["What is the problem?", "Is it your job to help? Why?", 'What would you say to the school? Use "I think... because..."'],
+        vocabulary: ["context", "intention", "consequence"],
+        tip: "Ask: Does a private joke stay private once it is typed online?"
+      },
+      {
+        id: 8, title: "The Sinking Ship", theme: "Ethics & Value of Life", icon: "⚖️",
+        prompt: "A ship is sinking. There is one seat on the lifeboat. Two people want it: a scientist who can cure a disease, and a parent with three small children.",
+        choices: { A: "Save the scientist.", B: "Save the parent." },
+        questions: ["Who would you choose? Why?", "Is one life more important than another? Why?", "What is the hardest part of this choice?"],
+        vocabulary: ["dilemma", "value", "sacrifice"],
+        tip: "Ask: What values guide your choice here?"
+      },
+      {
+        id: 9, title: "The School Event", theme: "Environment & Money", icon: "🌱",
+        prompt: "Your school wants to save money on a big event. A cheap company sells plastic plates and forks. The eco-friendly company is more expensive. If you choose cheap, more students can come.",
+        choices: { A: "Choose the cheap, plastic option.", B: "Choose the eco-friendly, expensive option." },
+        questions: ["What are the good and bad things about each choice?", "What is more important: saving money or protecting the environment? Why?", "What would you choose? Explain."],
+        vocabulary: ["eco-friendly", "affordable", "values"],
+        tip: "Ask: Can the school solve both problems in another way?"
+      },
+      {
+        id: 10, title: "The Lost Wallet", theme: "Honesty & Temptation", icon: "💰",
+        prompt: "You find a wallet on the school floor. It has $50 inside and a student ID card. No one is watching. You really want to buy a new game. You know the student who lost it.",
+        choices: { A: "Return the wallet with all the money.", B: "Keep the money and return the empty wallet." },
+        questions: ["What are your choices?", "What would happen if you kept the money?", "What would you do? Why?"],
+        vocabulary: ["temptation", "honesty", "trust"],
+        tip: "Ask: What helps people resist temptation when no one is watching?"
+      },
+      {
+        id: 11, title: "The Sports Team", theme: "Fairness & Rules", icon: "🏆",
+        prompt: "Your school basketball team is in the final. Your best player used a banned supplement by mistake. If you report it, the team will lose. If you don't, the team might win unfairly.",
+        choices: { A: "Report the violation.", B: "Stay silent to save the season." },
+        questions: ["What are the two choices?", "Is winning more important than following the rules? Why?", "What would you do? Explain."],
+        vocabulary: ["fairness", "rules", "integrity"],
+        tip: "Ask: Does it matter that the player made an honest mistake?"
+      },
+      {
+        id: 12, title: "The Friend's Secret", theme: "Trust & Safety", icon: "🔒",
+        prompt: 'Your friend tells you a secret: they are being bullied online. They say, "Please don\'t tell anyone. I can handle it." But you see they are very sad and scared.',
+        choices: { A: "Tell a trusted adult.", B: "Keep the secret as promised." },
+        questions: ["Why does your friend want to keep it a secret?", "Is it safe to keep this secret? Why?", 'What would you do? Use "I would... because..."'],
+        vocabulary: ["trust", "safety", "support"],
+        tip: "Ask: When is it right to break a promise to keep someone safe?"
+      },
+      {
+        id: 13, title: "The Birthday Money", theme: "Generosity & Self-Interest", icon: "💝",
+        prompt: "You get $100 for your birthday. You planned to buy something you really want. Then you learn a classmate's family lost their home in a fire. The class is collecting money to help them.",
+        choices: { A: "Give some or all of your money to help.", B: "Keep all the money for yourself." },
+        questions: ["What are your choices?", "How much should you give? Why?", "Is it wrong to keep all the money? Explain."],
+        vocabulary: ["generosity", "empathy", "priority"],
+        tip: "Remind students: Keeping your gift is allowed—why might someone still choose to give?"
+      },
+      {
+        id: 14, title: "The Copycat", theme: "Integrity & Friendship", icon: "📚",
+        prompt: 'Your best friend copies your homework every day. You feel uncomfortable, but you don\'t want to lose the friendship. One day, the teacher asks you, "Did your friend copy your work?"',
+        choices: { A: "Tell the teacher the truth.", B: "Lie to protect your friend." },
+        questions: ["What is the problem?", "What could happen if you tell the truth? If you lie?", "What would you do? Why?"],
+        vocabulary: ["integrity", "honesty", "friendship"],
+        tip: "Ask: Does letting a friend copy help them learn or hurt them?"
+      },
+      {
+        id: 15, title: "The Social Media Post", theme: "Digital Responsibility", icon: "💬",
+        prompt: "You see a classmate posting mean comments about another student online. The comments are hurtful but not physically threatening. You don't know the victim well. You could report the post, comment, or ignore it.",
+        choices: { A: "Report the post and speak up.", B: "Ignore it — it's not your problem." },
+        questions: ["What are your choices?", "Is it your responsibility to act? Why?", "What would you do? Explain."],
+        vocabulary: ["cyberbullying", "responsibility", "bystander"],
+        tip: "Ask: What is the difference between a bystander and an upstander?"
+      }
+    ];
+
+    let deck = JSON.parse(JSON.stringify(dilemmas));
+    let currentIndex = 0;
+    let choices = {};
+    let showFrames = true;
+    let showVocab = true;
+    let discussOpen = false;
+    let notesOpen = false;
+    let editingIndex = 0;
+
+    function showScreen(name) {
+      document.getElementById("screen-welcome").classList.toggle("hidden", name !== "welcome");
+      document.getElementById("screen-card").classList.toggle("hidden", name !== "card");
+      document.getElementById("screen-reflection").classList.toggle("hidden", name !== "reflection");
+    }
+
+    function startGame() { showScreen("card"); renderCard(); }
+    function goWelcome() { showScreen("welcome"); }
+
+    function renderCard() {
+      const card = deck[currentIndex];
+      const chosen = choices[card.id];
+      const pct = Math.round(((currentIndex + 1) / deck.length) * 100);
+      const pal = calmingPalettes[Math.abs((card.id - 1) % calmingPalettes.length)];
+
+      document.getElementById("progress-label").textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+      const fill = document.getElementById("progress-fill");
+      fill.style.width = `${pct}%`;
+      fill.style.backgroundColor = pal.bar;
+
+      document.getElementById("card-kicker").innerHTML = `<span class="icon-badge" style="background:${pal.iconBg}; border-color:${pal.border};">${card.icon}</span><span style="color:${pal.text};">Card ${currentIndex + 1} · ${card.theme}</span>`;
+      document.getElementById("card-title").textContent = card.title;
+
+      const promptEl = document.getElementById("card-prompt");
+      promptEl.textContent = card.prompt;
+      promptEl.style.backgroundColor = pal.promptBg;
+      promptEl.style.borderColor = pal.border;
+
+      const btnA = document.getElementById("btn-choice-a");
+      const btnB = document.getElementById("btn-choice-b");
+      document.getElementById("text-choice-a").innerHTML = card.choices.A + (chosen === "A" ? '<span class="selected-tag">✓ Selected</span>' : "");
+      document.getElementById("text-choice-b").innerHTML = card.choices.B + (chosen === "B" ? '<span class="selected-tag">✓ Selected</span>' : "");
+
+      btnA.className = "choice-btn choice-a" + (chosen === "A" ? " selected-a" : chosen === "B" ? " dimmed" : "");
+      btnB.className = "choice-btn choice-b" + (chosen === "B" ? " selected-b" : chosen === "A" ? " dimmed" : "");
+
+      document.getElementById("neutral-banner").classList.toggle("hidden", !chosen);
+      document.getElementById("btn-discuss").disabled = !chosen;
+      document.getElementById("btn-next").classList.toggle("hidden", !chosen);
+      document.getElementById("btn-next").textContent = currentIndex === deck.length - 1 ? "Finish & Reflect →" : "Next Card →";
+      document.getElementById("btn-prev").classList.toggle("hidden", currentIndex === 0);
+
+      document.getElementById("discuss-panel").classList.toggle("hidden", !(chosen && discussOpen));
+      document.getElementById("discuss-list").innerHTML = card.questions
+        .map((q, i) => `<li><span class="q-num">${i + 1}</span><span>${q}</span></li>`)
+        .join("");
+
+      document.getElementById("notes-panel").classList.toggle("hidden", !notesOpen);
+      document.getElementById("notes-tip").innerHTML = `<strong>Facilitation Tip:</strong> ${card.tip}`;
+      document.getElementById("notes-vocab").innerHTML = card.vocabulary
+        .map((w) => `<p style="margin:6px 0;"><strong>${w}:</strong> ${vocabDefinitions[w.toLowerCase()] || "Important word for this dilemma."}</p>`)
+        .join("");
+
+      const layout = document.getElementById("dilemma-layout");
+      const sidebar = document.getElementById("support-sidebar");
+      layout.classList.toggle("no-sidebar", !showVocab && !showFrames);
+      sidebar.classList.toggle("hidden", !showVocab && !showFrames);
+      document.getElementById("vocab-box").classList.toggle("hidden", !showVocab);
+      document.getElementById("frames-box").classList.toggle("hidden", !showFrames);
+
+      document.getElementById("vocab-list").innerHTML = card.vocabulary
+        .map((w) => `<div class="vocab-item"><span class="vocab-word">${w}</span><span>${vocabDefinitions[w.toLowerCase()] || "Important word for this dilemma."}</span></div>`)
+        .join("");
+
+      document.getElementById("frames-list").innerHTML = sentenceFrames
+        .map((f) => `<div class="frame-item"><span class="frame-fn">${f.label}</span><span class="frame-starter">${f.starter}</span></div>`)
+        .join("");
+    }
+
+    function selectChoice(choice) { choices[deck[currentIndex].id] = choice; renderCard(); }
+    function toggleDiscuss() { discussOpen = !discussOpen; renderCard(); }
+    function toggleNotes() { notesOpen = !notesOpen; renderCard(); }
+
+    function nextCard() {
+      discussOpen = false;
+      notesOpen = false;
+      if (currentIndex < deck.length - 1) { currentIndex++; renderCard(); }
+      else { renderReflection(); showScreen("reflection"); }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) { discussOpen = false; notesOpen = false; currentIndex--; renderCard(); }
+    }
+
+    function renderReflection() {
+      const a = deck.filter((c) => choices[c.id] === "A").length;
+      const b = deck.filter((c) => choices[c.id] === "B").length;
+      document.getElementById("reflection-subtitle").textContent = `Session Complete · ${a + b} of ${deck.length} Dilemmas Discussed`;
+      document.getElementById("summary-count-a").textContent = a;
+      document.getElementById("summary-count-b").textContent = b;
+    }
+
+    const AUTH_KEY = "myp_moral_dilemma_teacher_hash_v1";
+    let teacherUnlocked = false;
+    let pendingAuthTarget = null;
+    let pendingEditorIndex = 0;
+
+    async function hashPass(pw) {
+      const input = "myp-dilemma-teacher-v1:" + pw;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        } catch {}
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0");
+    }
+
+    function openHowToPlay() { document.getElementById("modal-howto").classList.remove("hidden"); }
+
+    function requestTeacherAuth(target, idx) {
+      if (teacherUnlocked) {
+        if (target === "editor") showEditorModalNow(idx);
+        else document.getElementById("modal-teacher").classList.remove("hidden");
+        return;
+      }
+      pendingAuthTarget = target;
+      pendingEditorIndex = idx || 0;
+      const stored = localStorage.getItem(AUTH_KEY);
+      document.getElementById("auth-title").textContent = stored ? "Teacher Password Required" : "Protect Teacher Panel";
+      document.getElementById("auth-desc").textContent = stored
+        ? "Enter your teacher password to open Teacher Controls."
+        : "Create a teacher password so only you can open Teacher Controls and edit dilemmas.";
+      document.getElementById("auth-confirm-wrap").classList.toggle("hidden", Boolean(stored));
+      document.getElementById("auth-submit-btn").textContent = stored ? "🔒 Unlock" : "🔒 Save & Open";
+      document.getElementById("auth-pass-1").value = "";
+      document.getElementById("auth-pass-2").value = "";
+      document.getElementById("auth-err").textContent = "";
+      document.getElementById("modal-auth").classList.remove("hidden");
+      setTimeout(() => document.getElementById("auth-pass-1").focus(), 50);
+    }
+
+    async function submitAuth() {
+      const p1 = document.getElementById("auth-pass-1").value;
+      const p2 = document.getElementById("auth-pass-2").value;
+      const errEl = document.getElementById("auth-err");
+      const stored = localStorage.getItem(AUTH_KEY);
+
+      if (!stored) {
+        if (p1.trim().length < 4) { errEl.textContent = "Please enter at least 4 characters."; return; }
+        if (p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
+        localStorage.setItem(AUTH_KEY, await hashPass(p1));
+      } else {
+        if (!p1) { errEl.textContent = "Please enter your password."; return; }
+        if ((await hashPass(p1)) !== stored) { errEl.textContent = "Incorrect password. Please try again."; return; }
+      }
+      teacherUnlocked = true;
+      closeModals();
+      if (pendingAuthTarget === "editor") showEditorModalNow(pendingEditorIndex);
+      else document.getElementById("modal-teacher").classList.remove("hidden");
+    }
+
+    function lockTeacherPanel() {
+      teacherUnlocked = false;
+      closeModals();
+    }
+
+    function toggleChangePass() {
+      document.getElementById("change-pass-box").classList.toggle("hidden");
+      document.getElementById("change-pass-err").textContent = "";
+    }
+
+    async function saveNewPassword() {
+      const p1 = document.getElementById("new-pass-1").value;
+      const p2 = document.getElementById("new-pass-2").value;
+      const errEl = document.getElementById("change-pass-err");
+      if (p1.trim().length < 4) { errEl.textContent = "Please enter at least 4 characters."; return; }
+      if (p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
+      localStorage.setItem(AUTH_KEY, await hashPass(p1));
+      document.getElementById("new-pass-1").value = "";
+      document.getElementById("new-pass-2").value = "";
+      document.getElementById("change-pass-box").classList.add("hidden");
+      errEl.textContent = "";
+    }
+
+    function openTeacherModal() { requestTeacherAuth("panel", currentIndex); }
+    function openEditorModal(idx) { requestTeacherAuth("editor", idx); }
+
+    function showEditorModalNow(idx) {
+      closeModals();
+      editingIndex = idx;
+      const select = document.getElementById("editor-card-select");
+      select.innerHTML = deck.map((c, i) => `<option value="${i}">${c.icon} Card ${i + 1}: ${c.title}</option>`).join("");
+      select.value = String(idx);
+      loadCardIntoEditor(idx);
+      document.getElementById("modal-editor").classList.remove("hidden");
+    }
+
+    function loadCardIntoEditor(idx) {
+      editingIndex = Number(idx);
+      const card = deck[editingIndex];
+      document.getElementById("ed-title").value = card.title;
+      document.getElementById("ed-theme").value = card.theme;
+      document.getElementById("ed-icon").value = card.icon;
+      document.getElementById("ed-prompt").value = card.prompt;
+      document.getElementById("ed-a").value = card.choices.A;
+      document.getElementById("ed-b").value = card.choices.B;
+      document.getElementById("ed-questions").value = card.questions.join("\n");
+      document.getElementById("ed-vocab").value = card.vocabulary.join(", ");
+      document.getElementById("ed-tip").value = card.tip;
+    }
+
+    function saveEditorCard() {
+      const card = deck[editingIndex];
+      card.title = document.getElementById("ed-title").value.trim() || card.title;
+      card.theme = document.getElementById("ed-theme").value.trim() || card.theme;
+      card.icon = document.getElementById("ed-icon").value.trim() || "🌟";
+      card.prompt = document.getElementById("ed-prompt").value.trim() || card.prompt;
+      card.choices.A = document.getElementById("ed-a").value.trim() || card.choices.A;
+      card.choices.B = document.getElementById("ed-b").value.trim() || card.choices.B;
+      const qs = document.getElementById("ed-questions").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (qs.length > 0) card.questions = qs.slice(0, 3);
+      const vs = document.getElementById("ed-vocab").value.split(",").map((s) => s.trim()).filter(Boolean);
+      if (vs.length > 0) card.vocabulary = vs.slice(0, 3);
+      card.tip = document.getElementById("ed-tip").value.trim() || card.tip;
+      closeModals();
+      renderCard();
+    }
+
+    function addNewCardInEditor() {
+      const maxId = deck.reduce((m, c) => Math.max(m, c.id), 0);
+      deck.push({
+        id: maxId + 1, title: "New Dilemma", theme: "Values & Choices", icon: "🌟",
+        prompt: "Write a short story here describing a hard choice between two options.",
+        choices: { A: "First choice.", B: "Second choice." },
+        questions: ["What is the problem?", "What are your choices?", "What would you do? Why?"],
+        vocabulary: ["dilemma", "fairness", "consequence"],
+        tip: "Ask: What is the strongest reason for each choice?"
+      });
+      openEditorModal(deck.length - 1);
+    }
+
+    function openResetConfirm() {
+      document.getElementById("modal-reset").classList.remove("hidden");
+    }
+
+    function closeModals() {
+      document.getElementById("modal-howto").classList.add("hidden");
+      document.getElementById("modal-teacher").classList.add("hidden");
+      document.getElementById("modal-editor").classList.add("hidden");
+      document.getElementById("modal-auth").classList.add("hidden");
+      document.getElementById("modal-reset").classList.add("hidden");
+    }
+
+    function toggleFrames() {
+      showFrames = !showFrames;
+      const el = document.getElementById("state-frames");
+      el.textContent = showFrames ? "ON" : "OFF";
+      el.classList.toggle("on", showFrames);
+      renderCard();
+    }
+
+    function toggleVocab() {
+      showVocab = !showVocab;
+      const el = document.getElementById("state-vocab");
+      el.textContent = showVocab ? "ON" : "OFF";
+      el.classList.toggle("on", showVocab);
+      renderCard();
+    }
+
+    function shuffleCards() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      currentIndex = 0; choices = {}; discussOpen = false; notesOpen = false;
+      closeModals(); showScreen("card"); renderCard();
+    }
+
+    function resetGame(goToCard) {
+      currentIndex = 0; choices = {}; discussOpen = false; notesOpen = false;
+      closeModals();
+      if (goToCard) { showScreen("card"); renderCard(); }
+      else { renderCard(); }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModals(); });
+  </script>
+</body>
+<!--
+  HOW TO USE IN CLASS (5 Steps):
+  1. Project the game on the main classroom screen and turn on Full Screen.
+  2. Read each dilemma aloud slowly and review the 3 Key Vocabulary words together.
+  3. Give students 30 seconds of quiet thinking time before voting A or B.
+  4. Click Discuss and invite students to share reasons using the Sentence Frames.
+  5. Emphasize that there is no right or wrong answer — strong reasoning is the goal.
+
+  3 EXTENSION ACTIVITIES:
+  1. Role-Play the Conversation: Pairs act out what they would say to the friend, teacher, or parent.
+  2. Four-Corners Movement Debate: Students stand in Strongly A, Lean A, Lean B, or Strongly B corners.
+  3. Short Written Reflection: Students write 4–5 sentences about their hardest dilemma using 2 vocabulary words.
+-->
+</html>

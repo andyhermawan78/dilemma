@@ -1,0 +1,6 @@
+{
+  "name": "What Would You Do? — Moral Dilemma Challenge",
+  "description": "Interactive Grade 9 IB MYP Phase 1–2 classroom discussion game exploring 15 moral dilemmas with vocabulary support and sentence frames.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
